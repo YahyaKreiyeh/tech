@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import 'package:tech/core/networking/api_constants.dart';
 import 'package:tech/core/networking/api_error_handler.dart';
+import 'package:tech/core/networking/api_error_model.dart';
 
 class DioFactory {
   DioFactory._();
@@ -22,15 +23,20 @@ class DioFactory {
   static Dio create({String? acceptLanguage}) {
     setAcceptLanguage(acceptLanguage);
 
+    final headers = <String, dynamic>{
+      Headers.contentTypeHeader: Headers.jsonContentType,
+      'Accept-Language': _acceptLanguage,
+    };
+    if (ApiConstants.shopSecretKey.trim().isNotEmpty) {
+      headers['secretKey'] = ApiConstants.shopSecretKey;
+    }
+
     final dio = Dio(
       BaseOptions(
         baseUrl: ApiConstants.baseUrl,
         connectTimeout: const Duration(seconds: 30),
         receiveTimeout: const Duration(seconds: 30),
-        headers: {
-          Headers.contentTypeHeader: Headers.jsonContentType,
-          'Accept-Language': _acceptLanguage,
-        },
+        headers: headers,
       ),
     );
 
@@ -43,11 +49,16 @@ class DioFactory {
             options.headers.remove('Authorization');
           }
           options.headers['Accept-Language'] = _acceptLanguage;
+          if (ApiConstants.shopSecretKey.trim().isNotEmpty) {
+            options.headers['secretKey'] = ApiConstants.shopSecretKey;
+          }
           handler.next(options);
         },
         onError: (exception, handler) {
-          final errorMessage = ApiErrorHandler.handle(exception);
-          handler.reject(exception.copyWith(error: errorMessage));
+          final ApiErrorModel errorModel = ApiErrorHandler.handleToModel(
+            exception,
+          );
+          handler.reject(exception.copyWith(error: errorModel));
         },
       ),
     );
@@ -56,7 +67,7 @@ class DioFactory {
       dio.interceptors.add(
         PrettyDioLogger(
           request: true,
-          requestHeader: true,
+          requestHeader: false,
           requestBody: true,
           responseBody: true,
           error: true,

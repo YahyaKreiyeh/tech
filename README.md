@@ -1,17 +1,79 @@
-# tech
+# Grocery Shops (Flutter Technical Test - Track A)
 
-A new Flutter project.
+A Flutter app that loads and displays grocery shops from the provided API with:
+
+- shop cards (cover, name, description, ETA, minimum order, location, availability)
+- debounced search (name/description)
+- sorting (ETA asc, minimum order asc)
+- filtering (All / Open only)
+- clear controls
+- loading, error, empty, and no-results states
+
+## Architecture
+
+The project follows APO-aligned layering:
+
+- `data`: Retrofit API service, DTO models, mappers, repository implementation
+- `domain`: entities, repository contract, use case
+- `presentation`: Cubit + Freezed state + UI widgets/views
+- `core`: networking, error models/handlers, shared result wrappers, DI
+
+State management is `flutter_bloc` with `Cubit`.
+
+## API Contract
+
+Endpoint:
+
+- `GET /shop/test/find/all/shop`
+
+Required request inputs:
+
+- query: `deviceKind`
+- header: `secretKey`
+
+Base URL is configurable via dart-define.
+
+## Configuration (Security)
+
+Secrets are **not** hardcoded in source.
+Use runtime dart-defines:
+
+```bash
+flutter run \
+  --dart-define=API_BASE_URL=https://api.orianosy.com/ \
+  --dart-define=SHOP_SECRET_KEY=<SHOP_SECRET_KEY> \
+  --dart-define=SHOP_DEVICE_KIND=android
+```
+
+### Required defines
+
+- `API_BASE_URL` (optional, defaults to `https://api.orianosy.com/`)
+- `SHOP_SECRET_KEY` (**required**, no default)
+- `SHOP_DEVICE_KIND` (optional, defaults to `android`)
+
+If `SHOP_SECRET_KEY` is missing, the app shows a clear configuration error state.
 
 ## Getting Started
 
-This project is a starting point for a Flutter application.
+```bash
+flutter pub get
+dart run build_runner build --delete-conflicting-outputs
+flutter run \
+  --dart-define=API_BASE_URL=https://api.orianosy.com/ \
+  --dart-define=SHOP_SECRET_KEY=<SHOP_SECRET_KEY> \
+  --dart-define=SHOP_DEVICE_KIND=android
+```
 
-A few resources to get you started if this is your first Flutter project:
+## Validation
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```bash
+flutter analyze
+flutter test
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Assumptions / Trade-offs
+
+- Track A scope only (single screen list behavior).
+- Search/sort/filter are applied client-side on fetched data.
+- Default state is `All` + original API order, empty search, no sort.
+- Text preference is English (`en`) with Arabic (`ar`) fallback.

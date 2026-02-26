@@ -1,0 +1,35 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Flutter: Track A (Prompt Secret)",
+      "request": "launch",
+      "type": "dart",
+      "flutterMode": "debug",
+      "toolArgs": [
+        "--dart-define=API_BASE_URL=https://api.orianosy.com/",
+        "--dart-define=SHOP_SECRET_KEY=${input:shopSecretKey}",
+        "--dart-define=SHOP_DEVICE_KIND=android"
+      ]
+    },
+    {
+      "name": "Flutter: Track A Release (Prompt Secret)",
+      "request": "launch",
+      "type": "dart",
+      "flutterMode": "release",
+      "toolArgs": [
+        "--dart-define=API_BASE_URL=https://api.orianosy.com/",
+        "--dart-define=SHOP_SECRET_KEY=${input:shopSecretKey}",
+        "--dart-define=SHOP_DEVICE_KIND=android"
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "id": "shopSecretKey",
+      "type": "promptString",
+      "description": "Enter SHOP_SECRET_KEY for API access",
+      "password": true
+    }
+  ]
+}
