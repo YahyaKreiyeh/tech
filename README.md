@@ -50,8 +50,8 @@ flutter run \
 - `API_BASE_URL` (optional, defaults to `https://api.orianosy.com/`)
 - `SHOP_SECRET_KEY` (**required**, no default)
 - `SHOP_DEVICE_KIND` (optional, defaults to `android`)
-
-If `SHOP_SECRET_KEY` is missing, the app shows a clear configuration error state.
+  
+If `SHOP_SECRET_KEY` is missing, the app does not load shops and instead shows a clear configuration error state in the UI.
 
 ## Getting Started
 

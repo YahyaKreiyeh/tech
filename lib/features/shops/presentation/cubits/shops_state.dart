@@ -19,6 +19,9 @@ abstract class ShopsState with _$ShopsState {
     @Default(ShopsSortOption.none) ShopsSortOption sortOption,
     @Default(ShopsAvailabilityFilter.all)
     ShopsAvailabilityFilter availabilityFilter,
+    @Default(ShopsSortOption.none) ShopsSortOption draftSortOption,
+    @Default(ShopsAvailabilityFilter.all)
+    ShopsAvailabilityFilter draftAvailabilityFilter,
   }) = _ShopsState;
 }
 
@@ -32,6 +35,11 @@ extension ShopsStateX on ShopsState {
 
   bool get hasActiveControls {
     return hasSearchQuery || hasActiveFilters;
+  }
+
+  bool get hasActiveDraftFilters {
+    return draftSortOption != ShopsSortOption.none ||
+        draftAvailabilityFilter != ShopsAvailabilityFilter.all;
   }
 
   bool get showNoResults {

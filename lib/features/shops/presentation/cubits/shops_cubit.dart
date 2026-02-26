@@ -37,7 +37,7 @@ class ShopsCubit extends Cubit<ShopsState> with SafeEmitter<ShopsState> {
             error: ApiErrorModel(
               status: 500,
               title: AppStrings.configurationError,
-              description: runtimeConfigError,
+              description: AppStrings.configurationErrorDescription,
             ),
           ),
           allShops: const [],
@@ -101,22 +101,70 @@ class ShopsCubit extends Cubit<ShopsState> with SafeEmitter<ShopsState> {
   }
 
   void setSort(ShopsSortOption option) {
-    final nextState = state.copyWith(sortOption: option);
-    _applyControls(baseState: nextState);
+    setControls(sortOption: option);
   }
 
   void setAvailabilityFilter(ShopsAvailabilityFilter filter) {
-    final nextState = state.copyWith(availabilityFilter: filter);
+    setControls(availabilityFilter: filter);
+  }
+
+  void initializeDraftControls() {
+    safeEmit(
+      state.copyWith(
+        draftSortOption: state.sortOption,
+        draftAvailabilityFilter: state.availabilityFilter,
+      ),
+    );
+  }
+
+  void setDraftSort(ShopsSortOption option) {
+    if (state.draftSortOption == option) return;
+    safeEmit(state.copyWith(draftSortOption: option));
+  }
+
+  void setDraftAvailabilityFilter(ShopsAvailabilityFilter filter) {
+    if (state.draftAvailabilityFilter == filter) return;
+    safeEmit(state.copyWith(draftAvailabilityFilter: filter));
+  }
+
+  void clearDraftControls() {
+    safeEmit(
+      state.copyWith(
+        draftSortOption: ShopsSortOption.none,
+        draftAvailabilityFilter: ShopsAvailabilityFilter.all,
+      ),
+    );
+  }
+
+  void applyDraftControls() {
+    setControls(
+      sortOption: state.draftSortOption,
+      availabilityFilter: state.draftAvailabilityFilter,
+    );
+  }
+
+  void setControls({
+    ShopsSortOption? sortOption,
+    ShopsAvailabilityFilter? availabilityFilter,
+  }) {
+    final nextSortOption = sortOption ?? state.sortOption;
+    final nextAvailabilityFilter =
+        availabilityFilter ?? state.availabilityFilter;
+    final nextState = state.copyWith(
+      sortOption: nextSortOption,
+      availabilityFilter: nextAvailabilityFilter,
+      draftSortOption: nextSortOption,
+      draftAvailabilityFilter: nextAvailabilityFilter,
+    );
     _applyControls(baseState: nextState);
   }
 
   void clearControls() {
     _searchDebounce?.cancel();
-    final nextState = state.copyWith(
+    setControls(
       sortOption: ShopsSortOption.none,
       availabilityFilter: ShopsAvailabilityFilter.all,
     );
-    _applyControls(baseState: nextState);
   }
 
   void clearSearch() {
@@ -131,6 +179,8 @@ class ShopsCubit extends Cubit<ShopsState> with SafeEmitter<ShopsState> {
       searchQuery: '',
       sortOption: ShopsSortOption.none,
       availabilityFilter: ShopsAvailabilityFilter.all,
+      draftSortOption: ShopsSortOption.none,
+      draftAvailabilityFilter: ShopsAvailabilityFilter.all,
     );
     _applyControls(baseState: nextState);
   }

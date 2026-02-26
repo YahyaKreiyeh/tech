@@ -123,6 +123,7 @@ class _ShopsSearchAppBarState extends State<_ShopsSearchAppBar> {
   }
 
   Future<void> _openFiltersDialog(BuildContext context, ShopsCubit cubit) {
+    cubit.initializeDraftControls();
     return showDialog<void>(
       context: context,
       builder: (_) =>
@@ -173,9 +174,9 @@ class _ShopsFiltersDialog extends StatelessWidget {
     final dialogState = context.select((ShopsCubit cubit) {
       final state = cubit.state;
       return (
-        sortOption: state.sortOption,
-        availabilityFilter: state.availabilityFilter,
-        hasActiveFilters: state.hasActiveFilters,
+        draftSortOption: state.draftSortOption,
+        draftAvailabilityFilter: state.draftAvailabilityFilter,
+        hasActiveDraftFilters: state.hasActiveDraftFilters,
       );
     });
     final theme = Theme.of(context);
@@ -195,19 +196,22 @@ class _ShopsFiltersDialog extends StatelessWidget {
               children: [
                 ChoiceChip(
                   label: const Text(AppStrings.sortNone),
-                  selected: dialogState.sortOption == ShopsSortOption.none,
-                  onSelected: (_) => cubit.setSort(ShopsSortOption.none),
+                  selected: dialogState.draftSortOption == ShopsSortOption.none,
+                  onSelected: (_) => cubit.setDraftSort(ShopsSortOption.none),
                 ),
                 ChoiceChip(
                   label: const Text(AppStrings.sortEta),
-                  selected: dialogState.sortOption == ShopsSortOption.etaAsc,
-                  onSelected: (_) => cubit.setSort(ShopsSortOption.etaAsc),
+                  selected:
+                      dialogState.draftSortOption == ShopsSortOption.etaAsc,
+                  onSelected: (_) => cubit.setDraftSort(ShopsSortOption.etaAsc),
                 ),
                 ChoiceChip(
                   label: const Text(AppStrings.sortMinimumOrder),
                   selected:
-                      dialogState.sortOption == ShopsSortOption.minOrderAsc,
-                  onSelected: (_) => cubit.setSort(ShopsSortOption.minOrderAsc),
+                      dialogState.draftSortOption ==
+                      ShopsSortOption.minOrderAsc,
+                  onSelected: (_) =>
+                      cubit.setDraftSort(ShopsSortOption.minOrderAsc),
                 ),
               ],
             ),
@@ -229,9 +233,9 @@ class _ShopsFiltersDialog extends StatelessWidget {
                   label: Text(AppStrings.filterOpenOnly),
                 ),
               ],
-              selected: {dialogState.availabilityFilter},
+              selected: {dialogState.draftAvailabilityFilter},
               onSelectionChanged: (values) {
-                cubit.setAvailabilityFilter(values.first);
+                cubit.setDraftAvailabilityFilter(values.first);
               },
             ),
           ],
@@ -239,11 +243,16 @@ class _ShopsFiltersDialog extends StatelessWidget {
       ),
       actions: [
         TextButton(
-          onPressed: dialogState.hasActiveFilters ? cubit.clearControls : null,
+          onPressed: dialogState.hasActiveDraftFilters
+              ? cubit.clearDraftControls
+              : null,
           child: const Text(AppStrings.clear),
         ),
         FilledButton(
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () {
+            cubit.applyDraftControls();
+            Navigator.of(context).pop();
+          },
           child: const Text(AppStrings.apply),
         ),
       ],

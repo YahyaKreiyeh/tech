@@ -32,4 +32,35 @@ class AppStrings {
   static const String unknownError = 'Unexpected Error';
   static const String loading = 'Loading shops...';
   static const String configurationError = 'Configuration Error';
+  static const String configurationErrorDescription =
+      'Secure configuration is missing. Please restart the app with the '
+      'required secret key.';
+
+  static const String errorTimeoutTitle = 'Timeout';
+  static const String errorTimeoutDescription =
+      'Request timed out. Please try again.';
+
+  static const String errorConnectionTitle = 'Connection Error';
+  static const String errorConnectionDescription =
+      'Please check your network connection and retry.';
+
+  static const String errorBadCertificateTitle = 'Bad Certificate';
+  static const String errorBadCertificateDescription =
+      'Could not establish a trusted secure connection.';
+
+  static const String errorBadResponseTitle = 'Request Failed';
+
+  static const String errorCancelledTitle = 'Cancelled';
+  static const String errorCancelledDescription = 'Request was cancelled.';
+
+  static const String errorUnexpectedTitle = 'Unexpected Error';
+  static const String errorUnexpectedDescription = 'Unexpected network error.';
+
+  static const String errorBadRequest =
+      'Invalid request. Please verify configuration and try again.';
+  static const String errorUnauthorized = 'Unauthorized request.';
+  static const String errorNotFound = 'Resource not found.';
+  static const String errorServer = 'Server error. Please try again later.';
+
+  static const String clearAll = 'Clear all';
 }

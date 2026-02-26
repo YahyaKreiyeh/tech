@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:tech/core/constants/app_strings.dart';
 import 'package:tech/core/networking/api_error_model.dart';
 
 class ApiErrorHandler {
@@ -14,41 +15,41 @@ class ApiErrorHandler {
       case DioExceptionType.receiveTimeout:
         return const ApiErrorModel(
           status: 408,
-          title: 'Timeout',
-          description: 'Request timed out. Please try again.',
+          title: AppStrings.errorTimeoutTitle,
+          description: AppStrings.errorTimeoutDescription,
         );
       case DioExceptionType.connectionError:
         return const ApiErrorModel(
           status: 503,
-          title: 'Connection Error',
-          description: 'Please check your network connection and retry.',
+          title: AppStrings.errorConnectionTitle,
+          description: AppStrings.errorConnectionDescription,
         );
       case DioExceptionType.badCertificate:
         return const ApiErrorModel(
           status: 495,
-          title: 'Bad Certificate',
-          description: 'Could not establish a trusted secure connection.',
+          title: AppStrings.errorBadCertificateTitle,
+          description: AppStrings.errorBadCertificateDescription,
         );
       case DioExceptionType.badResponse:
         return ApiErrorModel(
           status: statusCode,
-          title: 'Request Failed',
+          title: AppStrings.errorBadResponseTitle,
           description: responseMessage ?? _messageForStatusCode(statusCode),
         );
       case DioExceptionType.cancel:
         return const ApiErrorModel(
           status: 499,
-          title: 'Cancelled',
-          description: 'Request was cancelled.',
+          title: AppStrings.errorCancelledTitle,
+          description: AppStrings.errorCancelledDescription,
         );
       case DioExceptionType.unknown:
         return ApiErrorModel(
           status: statusCode,
-          title: 'Unexpected Error',
+          title: AppStrings.errorUnexpectedTitle,
           description:
               responseMessage ??
               exception.message ??
-              'Unexpected network error.',
+              AppStrings.errorUnexpectedDescription,
         );
     }
   }
@@ -56,16 +57,16 @@ class ApiErrorHandler {
   static String _messageForStatusCode(int? statusCode) {
     switch (statusCode) {
       case 400:
-        return 'Invalid request. Please verify configuration and try again.';
+        return AppStrings.errorBadRequest;
       case 401:
       case 403:
-        return 'Unauthorized request.';
+        return AppStrings.errorUnauthorized;
       case 404:
-        return 'Resource not found.';
+        return AppStrings.errorNotFound;
       case 500:
       case 502:
       case 503:
-        return 'Server error. Please try again later.';
+        return AppStrings.errorServer;
       default:
         return 'Request failed with status code ${statusCode ?? 'unknown'}.';
     }
